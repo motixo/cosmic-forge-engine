@@ -40,6 +40,19 @@ class PlatformTests(unittest.TestCase):
                 patches, _ = source_inputs(version, release)
                 self.assertIn(ROOT / 'patches/pop-66524a0-theme.patch', patches)
 
+    def test_pop_2b5c481_compat_patch_is_scoped_and_ordered(self):
+        release = json.loads((ROOT / 'release.json').read_text())
+        compat = ROOT / 'patches/pop-2b5c481-compat.patch'
+        glass = ROOT / 'patches/glass.patch'
+        for version in release['sources']:
+            with self.subTest(version=version):
+                patches, _ = source_inputs(version, release)
+                if version == '1.12.0-pop.2b5c481':
+                    self.assertIn(compat, patches)
+                    self.assertLess(patches.index(compat), patches.index(glass))
+                else:
+                    self.assertNotIn(compat, patches)
+
     def test_native_package_managers_capture_exact_versions(self):
         for identity, manager, version in [('arch', 'pacman', '1:1.10.0-1'),
                                             ('fedora', 'rpm', '0:1.10.0-2.fc43'),
