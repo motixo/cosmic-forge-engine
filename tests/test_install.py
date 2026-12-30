@@ -185,7 +185,9 @@ class EngineInstallerTests(unittest.TestCase):
 
     def test_patch_order_changes_the_source_fingerprint(self):
         series = RELEASE['patch_series']
-        first, second, *rest = series['cosmic-comp']
+        applicable = [entry for entry in series['cosmic-comp']
+                      if 'versions' not in entry or '1.12.0' in entry['versions']]
+        first, second, *rest = applicable
         reordered = dict(RELEASE, patch_series=dict(series, **{'cosmic-comp': [second, first, *rest]}))
         _, original = installer.source_inputs('1.12.0', RELEASE)
         _, changed = installer.source_inputs('1.12.0', reordered)

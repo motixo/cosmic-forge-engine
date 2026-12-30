@@ -15,6 +15,12 @@ PIN = json.loads((ROOT / 'release.json').read_text())['sources']['1.10.0']
 
 
 class PlatformTests(unittest.TestCase):
+    def test_pop_resolute_compositor_snapshots_are_supported(self):
+        self.assertEqual(
+            platforms.compositor_version('cosmic-comp 0.1~1798052684~26.04~2b5c481 installed'),
+            '1.12.0-pop.2b5c481',
+        )
+
     def test_pop_noble_compositor_snapshots_are_supported(self):
         for build, commit in [('1794310577', '66524a0'), ('1794501573', '8129317'),
                               ('1794504377', 'f2beba6'),
@@ -29,10 +35,23 @@ class PlatformTests(unittest.TestCase):
     def test_new_pop_builds_keep_the_theme_update_fix(self):
         release = json.loads((ROOT / 'release.json').read_text())
         for version in ('1.11.0-pop.0a67a6c', '1.11.0-pop.abb6ebc',
-                        '1.11.0-pop.6968c5d'):
+                        '1.11.0-pop.6968c5d', '1.12.0-pop.2b5c481'):
             with self.subTest(version=version):
                 patches, _ = source_inputs(version, release)
                 self.assertIn(ROOT / 'patches/pop-66524a0-theme.patch', patches)
+
+    def test_pop_2b5c481_compat_patch_is_scoped_and_ordered(self):
+        release = json.loads((ROOT / 'release.json').read_text())
+        compat = ROOT / 'patches/pop-2b5c481-compat.patch'
+        glass = ROOT / 'patches/glass.patch'
+        for version in release['sources']:
+            with self.subTest(version=version):
+                patches, _ = source_inputs(version, release)
+                if version == '1.12.0-pop.2b5c481':
+                    self.assertIn(compat, patches)
+                    self.assertLess(patches.index(compat), patches.index(glass))
+                else:
+                    self.assertNotIn(compat, patches)
 
     def test_native_package_managers_capture_exact_versions(self):
         for identity, manager, version in [('arch', 'pacman', '1:1.10.0-1'),
