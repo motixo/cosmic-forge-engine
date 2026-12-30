@@ -1,3 +1,2 @@
-- Ship tested COSMIC 1.12.0 and Pop!_OS compositor builds from the tagged source.
-- Use the same pinned build recipe across native builds and Nix.
-- Honor explicit source builds and preserve files behind output symlinks.
+- Support the Pop!_OS 24.04 and 26.04 COSMIC compositor build `2b5c481`.
+- Adapt Forge's rendering, animation and theme patches to the new compositor.
